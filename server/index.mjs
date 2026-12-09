@@ -4,6 +4,7 @@ import multer from 'multer';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createClient } from '@supabase/supabase-js';
 import { initialDb } from './seed.mjs';
 import { blitzCards } from './tasksBank.mjs';
 import {
@@ -21,6 +22,57 @@ const UPLOADS_DIR = path.join(ROOT, 'public', 'uploads');
 
 fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
 fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+
+// Load Supabase env (works both on Render and local Windows dev)
+function loadLocalEnv() {
+  const envPath = path.join(ROOT, '.env');
+  if (!fs.existsSync(envPath)) return {};
+  const out = {};
+  for (const line of fs.readFileSync(envPath, 'utf-8').split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+    if (m) out[m[1]] = m[2].replace(/^["']|["']$/g, '');
+  }
+  return out;
+}
+const localEnv = loadLocalEnv();
+const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || localEnv.VITE_SUPABASE_URL || '';
+const SUPABASE_KEY = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || localEnv.VITE_SUPABASE_ANON_KEY || '';
+const supabaseAdmin = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+let lastSupabasePull = 0;
+
+async function pullFromSupabase(force = false) {
+  if (!supabaseAdmin) return;
+  const now = Date.now();
+  if (!force && now - lastSupabasePull < 4000) return;
+  lastSupabasePull = now;
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('app_state')
+      .select('data')
+      .eq('id', 'main')
+      .maybeSingle();
+    if (!error && data?.data && typeof data.data === 'object') {
+      fs.writeFileSync(DATA_FILE, JSON.stringify(data.data, null, 2), 'utf-8');
+    } else if (!error && !data) {
+      // Seed cloud state on first run if table exists and is empty
+      const current = readDb();
+      await pushToSupabase(current);
+    }
+  } catch {
+    // Table not created yet — fallback silently to local db.json
+  }
+}
+
+async function pushToSupabase(db) {
+  if (!supabaseAdmin) return;
+  try {
+    await supabaseAdmin
+      .from('app_state')
+      .upsert({ id: 'main', data: db, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+  } catch {
+    // Ignore if table not created yet
+  }
+}
 
 const VALID_TRACKS = ['EGE', 'OGE_9'];
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'admin@moya-himiya.ru').toLowerCase();
@@ -97,6 +149,7 @@ function readDb() {
 
 function writeDb(db) {
   fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2), 'utf-8');
+  void pushToSupabase(db);
 }
 
 const storage = multer.diskStorage({
@@ -126,7 +179,8 @@ app.get('/api/health', (_req, res) => {
 });
 
 // Sync Supabase or local user & return live subscription status
-app.post('/api/users/sync', (req, res) => {
+app.post('/api/users/sync', async (req, res) => {
+  await pullFromSupabase();
   const { email = '', name = '' } = req.body || {};
   const cleanEmail = String(email || '').trim().toLowerCase();
   if (!cleanEmail) return res.status(400).json({ error: 'Email обязателен' });
@@ -238,7 +292,8 @@ app.post('/api/auth/login', (req, res) => {
 });
 
 // Admin: Manage students & grant/revoke subscriptions
-app.get('/api/users', (_req, res) => {
+app.get('/api/users', async (_req, res) => {
+  await pullFromSupabase();
   const db = readDb();
   const students = db.users
     .filter((u) => u.role !== 'admin')
@@ -782,4 +837,5 @@ const PORT = process.env.PORT || 3001;
 const HOST = process.env.RENDER || process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1';
 app.listen(PORT, HOST, () => {
   console.log(`МОЯ ХИМИЯ server running at http://${HOST}:${PORT}`);
+  void pullFromSupabase(true);
 });

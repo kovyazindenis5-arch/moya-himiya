@@ -201,7 +201,7 @@ export default function App() {
                     {view === 'cabinet' ? 'На главную' : 'Мой курс'}
                   </button>
                 )}
-                <span style={{ fontSize: '14px', fontWeight: 600 }}>{user.name}</span>
+                <span className="nav-user-name" style={{ fontSize: '14px', fontWeight: 600 }}>{user.name}</span>
                 <button
                   type="button"
                   className="btn btn-outline btn-icon"
