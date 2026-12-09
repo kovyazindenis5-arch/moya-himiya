@@ -25,6 +25,7 @@ import {
   Calendar,
   ChevronLeft,
   ChevronRight,
+  Bell,
 } from 'lucide-react';
 import { COURSE_TRACKS, EXAM_TASK_GROUPS, getTrackLabel, normalizeTrackId } from '../lib/supabase';
 import { TelegramIcon } from './BrandIcons';
@@ -101,6 +102,7 @@ export function StudentCabinet({
   const [hwDrafts, setHwDrafts] = useState({});
   const [hwFiles, setHwFiles] = useState({});
   const [hwSendingId, setHwSendingId] = useState(null);
+  const [dismissedNotifs, setDismissedNotifs] = useState({});
 
   useEffect(() => {
     if (!lockedTrack) return;
@@ -300,6 +302,58 @@ export function StudentCabinet({
     (e) => e.track === 'ALL' || normalizeTrackId(e.track) === lockedTrack
   );
 
+  // Build smart profile notifications (upcoming classes, pending HW deadlines, mock status)
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const upcomingClasses = trackSchedule.filter((ev) => ev.date >= todayIso);
+  const nextClass = upcomingClasses[0] || null;
+  const pendingHwList = trackAssignments.filter(
+    (hw) => !myHomework.some((s) => s.assignmentId === hw.id)
+  );
+  const latestCheckedMock = myMocks.find((m) => m.status === 'checked');
+
+  const profileNotifications = [];
+  if (nextClass) {
+    const isToday = nextClass.date === todayIso;
+    profileNotifications.push({
+      id: `class-${nextClass.id}`,
+      badge: isToday ? 'Сегодня занятие!' : 'Скоро занятие',
+      title: `${nextClass.date} в ${nextClass.time} МСК — ${nextClass.title}`,
+      actionLabel: nextClass.meetingUrl ? 'Подключиться' : 'Открыть календарь',
+      href: nextClass.meetingUrl || null,
+      targetTab: 'calls',
+    });
+  }
+  for (const hw of pendingHwList.slice(0, 2)) {
+    profileNotifications.push({
+      id: `hw-${hw.id}`,
+      badge: `Дедлайн ДЗ: ${hw.deadline}`,
+      title: hw.title,
+      actionLabel: 'Перейти к ДЗ',
+      href: null,
+      targetTab: 'homework',
+    });
+  }
+  if (latestCheckedMock) {
+    profileNotifications.push({
+      id: `mock-checked-${latestCheckedMock.id}`,
+      badge: 'Пробник проверен',
+      title: `${latestCheckedMock.mockTitle} — итого: ${latestCheckedMock.finalScore} / ${currentCourse.maxScore}`,
+      actionLabel: 'Смотреть разбор',
+      href: null,
+      targetTab: 'mocks',
+    });
+  } else if (myMocks.length === 0) {
+    profileNotifications.push({
+      id: 'mock-reminder',
+      badge: 'Пробный экзамен',
+      title: 'Пройдите стартовый пробник, чтобы оценить текущий уровень и попасть в рейтинг',
+      actionLabel: 'Выбрать вариант',
+      href: null,
+      targetTab: 'mocks',
+    });
+  }
+  const visibleNotifs = profileNotifications.filter((n) => !dismissedNotifs[n.id]);
+
   function toggleOption(task, idx) {
     if (checked[task.id]) return;
     setSelections((prev) => {
@@ -474,6 +528,62 @@ export function StudentCabinet({
           </div>
           <span className="delta-tag">Доступ открыт · {currentCourse.short}</span>
         </div>
+
+        {/* Profile Notifications Strip: Upcoming Classes, HW Deadlines, Mocks */}
+        {visibleNotifs.length > 0 && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {visibleNotifs.map((n) => (
+              <div
+                key={n.id}
+                style={{
+                  padding: '14px 16px',
+                  borderRadius: 'var(--radius-md)',
+                  backgroundColor: 'var(--surface-rose)',
+                  border: '1px solid rgba(240, 18, 140, 0.25)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                  flexWrap: 'wrap',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: '1 1 260px' }}>
+                  <div style={{ width: '36px', height: '36px', borderRadius: '999px', backgroundColor: 'var(--accent)', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <Bell size={16} />
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '12px', fontWeight: 800, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                      {n.badge}
+                    </div>
+                    <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--ink)', marginTop: '2px' }}>
+                      {n.title}
+                    </div>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  {n.href ? (
+                    <a href={n.href} target="_blank" rel="noreferrer" className="btn btn-primary btn-sm">
+                      {n.actionLabel}
+                    </a>
+                  ) : (
+                    <button type="button" className="btn btn-primary btn-sm" onClick={() => setTab(n.targetTab)}>
+                      {n.actionLabel}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-icon"
+                    style={{ width: '34px', height: '34px', backgroundColor: '#FFFFFF' }}
+                    aria-label="Скрыть уведомление"
+                    onClick={() => setDismissedNotifs((p) => ({ ...p, [n.id]: true }))}
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* 1. Video Lessons (organized by Exam Task Groups) */}
         {tab === 'lessons' && (

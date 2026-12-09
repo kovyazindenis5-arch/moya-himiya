@@ -176,6 +176,7 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: '5mb' }));
 app.use('/uploads', express.static(UPLOADS_DIR));
+app.use('/images', express.static(path.join(ROOT, 'public', 'images')));
 app.use('/mocks', express.static(path.join(ROOT, 'public', 'mocks')));
 
 app.get('/api/health', (_req, res) => {
@@ -407,11 +408,20 @@ app.post(
     }
 
     const cleanTrack = normalizeTrack(track);
-    const thumbnail = thumbFile
-      ? `/uploads/${thumbFile.filename}`
-      : cleanTrack === 'OGE_9'
-        ? '/images/class-ipad.jpg'
-        : '/images/class-laptop.jpg';
+    let thumbnail =
+      cleanTrack === 'OGE_9' ? '/images/class-ipad.jpg' : '/images/class-laptop.jpg';
+    if (thumbFile) {
+      try {
+        const buf = fs.readFileSync(thumbFile.path);
+        if (buf.length <= 1.5 * 1024 * 1024) {
+          thumbnail = `data:${thumbFile.mimetype || 'image/jpeg'};base64,${buf.toString('base64')}`;
+        } else {
+          thumbnail = `/uploads/${thumbFile.filename}`;
+        }
+      } catch {
+        thumbnail = `/uploads/${thumbFile.filename}`;
+      }
+    }
 
     const lesson = {
       id: `les-${Date.now()}`,
@@ -864,7 +874,12 @@ const DIST_DIR = path.join(ROOT, 'dist');
 if (fs.existsSync(DIST_DIR)) {
   app.use(express.static(DIST_DIR));
   app.get('*', (req, res, next) => {
-    if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/') || req.path.startsWith('/mocks/')) {
+    if (
+      req.path.startsWith('/api/') ||
+      req.path.startsWith('/uploads/') ||
+      req.path.startsWith('/images/') ||
+      req.path.startsWith('/mocks/')
+    ) {
       return next();
     }
     res.sendFile(path.join(DIST_DIR, 'index.html'));
