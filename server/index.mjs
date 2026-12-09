@@ -182,6 +182,23 @@ app.get('/api/health', (_req, res) => {
   res.json({ ok: true, service: 'moya-himiya-api' });
 });
 
+// Automatically sync latest state from Supabase before EVERY /api request
+app.use('/api', async (req, _res, next) => {
+  if (req.path !== '/health') {
+    await pullFromSupabase(req.method !== 'GET');
+  }
+  next();
+});
+
+app.get('/api/supabase-status', async (_req, res) => {
+  if (!supabaseAdmin) return res.json({ connected: false, error: 'Не заданы ключи Supabase' });
+  const db = readDb();
+  const { error } = await supabaseAdmin
+    .from('app_state')
+    .upsert({ id: 'main', data: db, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+  res.json({ connected: !error, error: error?.message || null });
+});
+
 // Sync Supabase or local user & return live subscription status
 app.post('/api/users/sync', async (req, res) => {
   await pullFromSupabase(true);
