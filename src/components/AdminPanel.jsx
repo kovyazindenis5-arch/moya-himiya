@@ -171,6 +171,22 @@ export function AdminPanel({
     }
   }
 
+  async function deleteStudent(student) {
+    if (!window.confirm(`Удалить ученика «${student.name}» (${student.email}) из всех таблиц, рейтинга, пробников и ДЗ?`)) {
+      return;
+    }
+    const res = await fetch(`/api/users/${student.id}`, { method: 'DELETE' });
+    if (res.ok) {
+      if (subForm.email === student.email) {
+        setSubForm((p) => ({ ...p, email: '', name: '' }));
+      }
+      await onRefresh();
+      onNotify(`Ученик «${student.name}» удалён из всех таблиц`);
+    } else {
+      onNotify('Не удалось удалить ученика');
+    }
+  }
+
   async function handleLessonUpload(e) {
     e.preventDefault();
     setUploading(true);
@@ -503,6 +519,16 @@ export function AdminPanel({
                                     Отозвать
                                   </button>
                                 )}
+                                <button
+                                  type="button"
+                                  className="btn btn-outline btn-sm"
+                                  style={{ color: 'var(--err)', borderColor: 'var(--err-border)' }}
+                                  onClick={() => deleteStudent(st)}
+                                  title="Удалить ученика из всех таблиц"
+                                >
+                                  <Trash2 size={14} />
+                                  Удалить
+                                </button>
                               </div>
                             </td>
                           </tr>

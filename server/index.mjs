@@ -364,6 +364,32 @@ app.post('/api/users/subscription', async (req, res) => {
   res.json({ user: safeUser });
 });
 
+app.delete('/api/users/:id', async (req, res) => {
+  await pullFromSupabase(true);
+  const db = readDb();
+  const target = db.users.find((u) => u.id === req.params.id);
+  if (!target) return res.status(404).json({ error: 'Ученик не найден' });
+  if (target.role === 'admin') {
+    return res.status(400).json({ error: 'Нельзя удалить аккаунт преподавателя' });
+  }
+
+  const emailLower = (target.email || '').trim().toLowerCase();
+  const nameLower = (target.name || '').trim().toLowerCase();
+  const matchesStudent = (itemEmail, itemName) => {
+    const e = (itemEmail || '').trim().toLowerCase();
+    const n = (itemName || '').trim().toLowerCase();
+    return (emailLower && e === emailLower) || (nameLower && n === nameLower);
+  };
+
+  db.users = db.users.filter((u) => u.id !== target.id);
+  db.leaderboard = (db.leaderboard || []).filter((r) => !matchesStudent(r.handle, r.name));
+  db.mockSubmissions = (db.mockSubmissions || []).filter((m) => !matchesStudent(m.studentEmail, m.studentName));
+  db.homework = (db.homework || []).filter((h) => !matchesStudent(h.studentEmail, h.studentName));
+
+  await saveDb(db);
+  res.json({ ok: true });
+});
+
 // Lessons (Video + Thumbnail)
 app.get('/api/lessons', (req, res) => {
   const db = readDb();
