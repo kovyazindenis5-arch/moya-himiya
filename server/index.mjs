@@ -790,15 +790,21 @@ app.delete('/api/leaderboard/:id', (req, res) => {
   res.json({ ok: true });
 });
 
-// Reviews
-app.get('/api/reviews', (_req, res) => {
+// Reviews (with Moderation: new user reviews go to pending until Victoria approves)
+app.get('/api/reviews', async (req, res) => {
+  await pullFromSupabase();
   const db = readDb();
-  res.json({ reviews: db.reviews });
+  const includePending = req.query.all === '1';
+  const reviews = includePending
+    ? db.reviews
+    : db.reviews.filter((r) => r.status !== 'pending');
+  res.json({ reviews });
 });
 
-app.post('/api/reviews', (req, res) => {
+app.post('/api/reviews', async (req, res) => {
+  await pullFromSupabase(true);
   const db = readDb();
-  const { author, role = 'Ученик курса 2027', track = 'EGE_11', rating = 5, text } = req.body || {};
+  const { author, role = 'Ученик курса 2027', track = 'EGE', rating = 5, text } = req.body || {};
   if (!author || !text || text.trim().length < 10) {
     return res.status(400).json({ error: 'Введите имя и текст отзыва (минимум 10 символов)' });
   }
@@ -810,16 +816,29 @@ app.post('/api/reviews', (req, res) => {
     rating: Math.max(1, Math.min(5, Number(rating) || 5)),
     text: text.trim(),
     screenshot: null,
+    status: 'pending',
+    createdAt: new Date().toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
   };
   db.reviews.unshift(review);
-  writeDb(db);
-  res.status(201).json({ review });
+  await saveDb(db);
+  res.status(201).json({ review, moderated: true });
 });
 
-app.delete('/api/reviews/:id', (req, res) => {
+app.post('/api/reviews/:id/approve', async (req, res) => {
+  await pullFromSupabase(true);
+  const db = readDb();
+  const rev = db.reviews.find((r) => r.id === req.params.id);
+  if (!rev) return res.status(404).json({ error: 'Отзыв не найден' });
+  rev.status = 'approved';
+  await saveDb(db);
+  res.json({ review: rev });
+});
+
+app.delete('/api/reviews/:id', async (req, res) => {
+  await pullFromSupabase(true);
   const db = readDb();
   db.reviews = db.reviews.filter((r) => r.id !== req.params.id);
-  writeDb(db);
+  await saveDb(db);
   res.json({ ok: true });
 });
 

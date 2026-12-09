@@ -280,6 +280,12 @@ export function AdminPanel({
     onNotify('Задание удалено');
   }
 
+  async function approveReview(id) {
+    await fetch(`/api/reviews/${id}/approve`, { method: 'POST' });
+    await onRefresh();
+    onNotify('Отзыв одобрен и опубликован на главной странице');
+  }
+
   async function deleteReview(id) {
     await fetch(`/api/reviews/${id}`, { method: 'DELETE' });
     await onRefresh();
@@ -1114,22 +1120,59 @@ export function AdminPanel({
           </div>
         )}
 
-        {/* 7. Reviews */}
+        {/* 7. Reviews Moderation */}
         {tab === 'reviews' && (
           <div className="panel-card">
-            <h2 style={{ fontSize: '20px', marginBottom: '14px' }}>Отзывы ({reviews.length})</h2>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '14px' }}>
+              <h2 style={{ fontSize: '20px' }}>Модерация отзывов ({reviews.length})</h2>
+              <span className="track-pill">
+                На модерации: {reviews.filter((r) => r.status === 'pending').length}
+              </span>
+            </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {reviews.map((r) => (
-                <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', paddingBottom: '12px', borderBottom: '1px solid var(--border)' }}>
-                  <div>
-                    <strong>{r.author}</strong> — <span style={{ color: 'var(--ink-muted)' }}>{r.role}</span>
-                    <p style={{ fontSize: '14px', color: 'var(--ink-muted)', marginTop: '4px' }}>{r.text}</p>
+              {reviews.map((r) => {
+                const isPending = r.status === 'pending';
+                return (
+                  <div
+                    key={r.id}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'flex-start',
+                      gap: '16px',
+                      flexWrap: 'wrap',
+                      padding: '14px',
+                      borderRadius: 'var(--radius-sm)',
+                      border: `1px solid ${isPending ? 'var(--accent)' : 'var(--border)'}`,
+                      backgroundColor: isPending ? 'var(--surface-rose)' : 'var(--bg)',
+                    }}
+                  >
+                    <div style={{ flex: '1 1 260px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <strong>{r.author}</strong>
+                        <span style={{ color: 'var(--ink-muted)', fontSize: '13px' }}>{r.role}</span>
+                        {isPending ? (
+                          <span className="track-pill">На модерации</span>
+                        ) : (
+                          <span className="delta-tag">Опубликован</span>
+                        )}
+                      </div>
+                      <p style={{ fontSize: '14px', color: 'var(--ink)', marginTop: '6px', lineHeight: 1.5 }}>{r.text}</p>
+                    </div>
+                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                      {isPending && (
+                        <button type="button" className="btn btn-primary btn-sm" onClick={() => approveReview(r.id)}>
+                          <CheckCircle2 size={14} />
+                          Одобрить
+                        </button>
+                      )}
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => deleteReview(r.id)} aria-label="Удалить отзыв">
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
                   </div>
-                  <button type="button" className="btn btn-outline btn-sm" onClick={() => deleteReview(r.id)}>
-                    <Trash2 size={14} />
-                  </button>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}

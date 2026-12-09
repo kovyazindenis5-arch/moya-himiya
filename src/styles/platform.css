@@ -597,6 +597,8 @@
 /* Sleek Scrollable Editorial Reviews Carousel */
 .reviews-carousel-wrap {
   position: relative;
+  overflow: hidden;
+  max-width: 100%;
 }
 
 .reviews-rail {
@@ -609,6 +611,7 @@
   scrollbar-width: none;
   -ms-overflow-style: none;
   cursor: grab;
+  max-width: 100%;
 }
 
 .reviews-rail::-webkit-scrollbar {
@@ -1541,9 +1544,21 @@
     padding: 4px 9px;
     font-size: 11px;
   }
+  .reviews-rail {
+    gap: 12px;
+    padding: 4px 0 14px;
+  }
   .review-editorial {
-    flex: 0 0 86vw;
-    padding: 20px;
+    flex: 0 0 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 20px 18px;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .review-meta-bar {
+    flex-wrap: wrap;
   }
   .panel-card,
   .task-card {

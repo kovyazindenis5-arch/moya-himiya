@@ -77,7 +77,7 @@ export default function App() {
         fetch('/api/lessons').then((r) => r.json()),
         fetch('/api/tasks').then((r) => r.json()),
         fetch('/api/leaderboard').then((r) => r.json()),
-        fetch('/api/reviews').then((r) => r.json()),
+        fetch('/api/reviews?all=1').then((r) => r.json()),
         fetch('/api/homework-assignments').then((r) => r.json()),
         fetch('/api/homework').then((r) => r.json()),
         fetch('/api/mocks').then((r) => r.json()),
@@ -452,11 +452,11 @@ export default function App() {
             </section>
 
             <ReviewsSection
-              reviews={reviews}
+              reviews={reviews.filter((r) => r.status !== 'pending')}
               user={user}
-              onReviewAdded={(rev) => {
-                setReviews((prev) => [rev, ...prev]);
-                notify('Спасибо! Ваш отзыв опубликован.');
+              onReviewAdded={() => {
+                fetchAll();
+                notify('Спасибо! Отзыв отправлен на модерацию Виктории и появится после проверки.');
               }}
             />
           </>
