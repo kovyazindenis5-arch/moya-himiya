@@ -1623,6 +1623,83 @@
   }
 }
 
+/* Dark Theme Specific Polish */
+[data-theme="dark"] .site-header {
+  background-color: rgba(13, 12, 18, 0.88);
+}
+
+[data-theme="dark"] .btn-dark {
+  background-color: #f4f3f8;
+  color: #0d0c12;
+}
+
+[data-theme="dark"] .btn-dark:hover {
+  background-color: #ffffff;
+}
+
+[data-theme="dark"] .course-card.is-featured {
+  background-color: #1c1422;
+  border-color: rgba(255, 42, 157, 0.35);
+}
+
+[data-theme="dark"] .sidebar-btn.is-active {
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+/* Student Cabinet Clean Overview Hub */
+.cabinet-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cabinet-hub-card {
+  text-align: left;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+  min-width: 0;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.cabinet-hub-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-card);
+}
+
+.cabinet-hub-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background-color: var(--surface-rose);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.workspace-main,
+.panel-card,
+.task-card,
+.field {
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .cabinet-hub-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 480px) {
   .nav-actions {
     gap: 6px;
@@ -1638,12 +1715,26 @@
   }
   .btn {
     min-height: 42px;
-    padding: 0 16px;
+    padding: 0 14px;
     font-size: 14px;
+    max-width: 100%;
   }
   .btn-sm {
     min-height: 36px;
-    padding: 0 12px;
+    padding: 0 11px;
     font-size: 13px;
+  }
+  .workspace-main {
+    padding: 14px 12px 36px;
+  }
+  .panel-card,
+  .task-card,
+  .cabinet-hub-card {
+    padding: 16px 14px;
+  }
+  .mock-num-btn {
+    min-width: 34px;
+    height: 32px;
+    font-size: 12px;
   }
 }

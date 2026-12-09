@@ -773,13 +773,13 @@ app.post('/api/mocks/:id/grade', (req, res) => {
   res.json({ mock });
 });
 
-// Leaderboard
+// Leaderboard (privacy: never expose student emails to other students)
 app.get('/api/leaderboard', (req, res) => {
   const db = readDb();
   const { track } = req.query;
-  const rows = (track && track !== 'ALL' ? db.leaderboard.filter((r) => r.track === track) : db.leaderboard).sort(
-    (a, b) => b.score - a.score
-  );
+  const rows = (track && track !== 'ALL' ? db.leaderboard.filter((r) => r.track === track) : db.leaderboard)
+    .sort((a, b) => b.score - a.score)
+    .map(({ handle: _hiddenHandle, ...publicRow }) => publicRow);
   res.json({ leaderboard: rows });
 });
 

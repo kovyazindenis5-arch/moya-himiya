@@ -26,6 +26,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Bell,
+  LayoutGrid,
 } from 'lucide-react';
 import { COURSE_TRACKS, EXAM_TASK_GROUPS, getTrackLabel, normalizeTrackId } from '../lib/supabase';
 import { TelegramIcon } from './BrandIcons';
@@ -68,7 +69,7 @@ export function StudentCabinet({
   const lockedTrack = isActiveSub ? normalizeTrackId(user.subscription.courseTrack) : null;
   const currentCourse = lockedTrack ? COURSE_TRACKS[lockedTrack] : null;
 
-  const [tab, setTab] = useState('practice');
+  const [tab, setTab] = useState('overview');
   const [playingLesson, setPlayingLesson] = useState(null);
   const [selectedLessonGroup, setSelectedLessonGroup] = useState('ALL');
 
@@ -480,12 +481,13 @@ export function StudentCabinet({
   const correctCount = visibleTasks.filter((t) => checked[t.id]?.isCorrect).length;
 
   const navItems = [
+    { id: 'overview', label: 'Обзор курса', icon: LayoutGrid },
     { id: 'lessons', label: 'Видеоуроки', icon: BookOpen },
     { id: 'practice', label: 'Тренажёр и блиц', icon: FlaskConical },
-    { id: 'mocks', label: 'Пробный экзамен', icon: FileCheck2 },
+    { id: 'mocks', label: 'Пробники', icon: FileCheck2 },
     { id: 'homework', label: 'Домашние задания', icon: ClipboardList },
-    { id: 'rating', label: 'Рейтинг пробников', icon: Trophy },
-    { id: 'calls', label: 'Календарь созвонов', icon: Calendar },
+    { id: 'calls', label: 'Календарь', icon: Calendar },
+    { id: 'rating', label: 'Рейтинг', icon: Trophy },
   ];
 
   const activeBlitz = blitzCards[blitzIdx];
@@ -529,8 +531,8 @@ export function StudentCabinet({
           <span className="delta-tag">Доступ открыт · {currentCourse.short}</span>
         </div>
 
-        {/* Profile Notifications Strip: Upcoming Classes, HW Deadlines, Mocks */}
-        {visibleNotifs.length > 0 && (
+        {/* Profile Notifications Strip (shown cleanly on Overview so sub-tabs stay uncluttered) */}
+        {tab === 'overview' && visibleNotifs.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {visibleNotifs.map((n) => (
               <div
@@ -539,7 +541,7 @@ export function StudentCabinet({
                   padding: '14px 16px',
                   borderRadius: 'var(--radius-md)',
                   backgroundColor: 'var(--surface-rose)',
-                  border: '1px solid rgba(240, 18, 140, 0.25)',
+                  border: '1px solid rgba(240, 18, 140, 0.28)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -547,11 +549,11 @@ export function StudentCabinet({
                   flexWrap: 'wrap',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: '1 1 260px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: '1 1 240px', minWidth: 0 }}>
                   <div style={{ width: '36px', height: '36px', borderRadius: '999px', backgroundColor: 'var(--accent)', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <Bell size={16} />
                   </div>
-                  <div>
+                  <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: '12px', fontWeight: 800, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
                       {n.badge}
                     </div>
@@ -573,7 +575,7 @@ export function StudentCabinet({
                   <button
                     type="button"
                     className="btn btn-outline btn-icon"
-                    style={{ width: '34px', height: '34px', backgroundColor: '#FFFFFF' }}
+                    style={{ width: '34px', height: '34px', backgroundColor: 'var(--bg)' }}
                     aria-label="Скрыть уведомление"
                     onClick={() => setDismissedNotifs((p) => ({ ...p, [n.id]: true }))}
                   >
@@ -582,6 +584,97 @@ export function StudentCabinet({
                 </div>
               </div>
             ))}
+          </div>
+        )}
+
+        {/* 0. Clean Overview Hub (no clutter, clear next steps) */}
+        {tab === 'overview' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            <div className="cabinet-hub-grid">
+              <button type="button" className="cabinet-hub-card" onClick={() => setTab('lessons')}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+                  <span className="cabinet-hub-icon"><BookOpen size={20} /></span>
+                  <span className="track-pill">{trackLessons.length} видео</span>
+                </div>
+                <div>
+                  <h2 style={{ fontSize: '20px' }}>Видеоуроки по заданиям</h2>
+                  <p style={{ fontSize: '14px', color: 'var(--ink-muted)', marginTop: '4px' }}>
+                    Записи занятий, разложенные по номерам экзамена {currentCourse.exam}.
+                  </p>
+                </div>
+                <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)' }}>Открыть уроки →</span>
+              </button>
+
+              <button type="button" className="cabinet-hub-card" onClick={() => setTab('practice')}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+                  <span className="cabinet-hub-icon"><FlaskConical size={20} /></span>
+                  <span className="track-pill">{topics.length} тем · {blitzCards.length} блиц</span>
+                </div>
+                <div>
+                  <h2 style={{ fontSize: '20px' }}>Тренажёр и блиц</h2>
+                  <p style={{ fontSize: '14px', color: 'var(--ink-muted)', marginTop: '4px' }}>
+                    Выбирайте нужную тему и отрабатывайте реальные задания ФИПИ с разбором.
+                  </p>
+                </div>
+                <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)' }}>Выбрать тему →</span>
+              </button>
+
+              <button type="button" className="cabinet-hub-card" onClick={() => setTab('mocks')}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+                  <span className="cabinet-hub-icon"><FileCheck2 size={20} /></span>
+                  <span className="track-pill">{mockVariants.length} вариантов</span>
+                </div>
+                <div>
+                  <h2 style={{ fontSize: '20px' }}>Пробный экзамен</h2>
+                  <p style={{ fontSize: '14px', color: 'var(--ink-muted)', marginTop: '4px' }}>
+                    Пошаговый формат: автопроверка 1-й части и проверка 2-й части Викторией.
+                  </p>
+                </div>
+                <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)' }}>Перейти к пробникам →</span>
+              </button>
+
+              <button type="button" className="cabinet-hub-card" onClick={() => setTab('homework')}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+                  <span className="cabinet-hub-icon"><ClipboardList size={20} /></span>
+                  <span className="track-pill">
+                    {pendingHwList.length > 0 ? `К сдаче: ${pendingHwList.length}` : 'Всё сдано'}
+                  </span>
+                </div>
+                <div>
+                  <h2 style={{ fontSize: '20px' }}>Домашние задания</h2>
+                  <p style={{ fontSize: '14px', color: 'var(--ink-muted)', marginTop: '4px' }}>
+                    Задания от Виктории после каждого занятия с личным разбором.
+                  </p>
+                </div>
+                <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)' }}>Открыть ДЗ →</span>
+              </button>
+            </div>
+
+            <div className="cabinet-hub-grid">
+              <button type="button" className="cabinet-hub-card" onClick={() => setTab('calls')}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <span className="cabinet-hub-icon"><Calendar size={20} /></span>
+                  <div>
+                    <h3 style={{ fontSize: '17px' }}>Календарь созвонов</h3>
+                    <p style={{ fontSize: '13px', color: 'var(--ink-muted)', marginTop: '2px' }}>
+                      {nextClass ? `Ближайший: ${nextClass.date} в ${nextClass.time}` : 'Расписание живых занятий с Викторией'}
+                    </p>
+                  </div>
+                </div>
+              </button>
+
+              <button type="button" className="cabinet-hub-card" onClick={() => setTab('rating')}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <span className="cabinet-hub-icon"><Trophy size={20} /></span>
+                  <div>
+                    <h3 style={{ fontSize: '17px' }}>Рейтинг по пробникам</h3>
+                    <p style={{ fontSize: '13px', color: 'var(--ink-muted)', marginTop: '2px' }}>
+                      Участников в рейтинге: {trackLeaderboard.length} (видны только имена)
+                    </p>
+                  </div>
+                </div>
+              </button>
+            </div>
           </div>
         )}
 
@@ -954,7 +1047,7 @@ export function StudentCabinet({
                         style={{
                           padding: '8px 10px',
                           borderRadius: '10px',
-                          backgroundColor: '#FFFFFF',
+                          backgroundColor: 'var(--bg)',
                           border: `1px solid ${b.status === 'correct' ? '#16A34A' : b.status === 'partial' ? '#D97706' : b.status === 'manual' ? 'var(--border)' : '#E11D48'}`,
                           fontSize: '12px',
                         }}
@@ -983,7 +1076,7 @@ export function StudentCabinet({
                   </p>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))', gap: '16px' }}>
                   {mockVariants.map((v) => (
                     <article key={v.id} className="panel-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '14px' }}>
                       <div>
@@ -1044,11 +1137,11 @@ export function StudentCabinet({
                 </div>
 
                 {showPdfInline && (
-                  <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', overflow: 'hidden', backgroundColor: '#F7F6F9' }}>
+                  <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', overflow: 'hidden', backgroundColor: 'var(--surface)' }}>
                     <iframe
                       src={activeVariant.pdfUrl}
                       title={activeVariant.title}
-                      style={{ width: '100%', height: '520px', border: 'none', display: 'block' }}
+                      style={{ width: '100%', height: 'clamp(320px, 55vh, 520px)', border: 'none', display: 'block' }}
                     />
                   </div>
                 )}
@@ -1102,7 +1195,7 @@ export function StudentCabinet({
                           <input
                             type="text"
                             className="input"
-                            style={{ fontSize: '20px', fontWeight: 800, letterSpacing: '0.08em', padding: '12px 16px', backgroundColor: '#FFFFFF' }}
+                            style={{ fontSize: '20px', fontWeight: 800, letterSpacing: '0.08em', padding: '12px 16px', backgroundColor: 'var(--bg)' }}
                             placeholder={`Ответ на №${currentMockStep.num}`}
                             value={mockPart1Inputs[currentMockStep.num] || ''}
                             onChange={(e) =>
@@ -1119,7 +1212,7 @@ export function StudentCabinet({
                         </p>
                         <textarea
                           className="textarea"
-                          style={{ minHeight: '110px', backgroundColor: '#FFFFFF' }}
+                          style={{ minHeight: '110px', backgroundColor: 'var(--bg)' }}
                           placeholder={`Запишите решение задания №${currentMockStep.num} текстом или прикрепите фото ниже...`}
                           value={mockPart2Inputs[currentMockStep.num] || ''}
                           onChange={(e) =>
@@ -1127,7 +1220,7 @@ export function StudentCabinet({
                           }
                         />
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                          <label className="btn btn-outline btn-sm" style={{ cursor: 'pointer', backgroundColor: '#FFFFFF' }}>
+                          <label className="btn btn-outline btn-sm" style={{ cursor: 'pointer', backgroundColor: 'var(--bg)' }}>
                             <Upload size={14} />
                             {mockPart2Files[currentMockStep.num]
                               ? `Файл для №${currentMockStep.num}: ${mockPart2Files[currentMockStep.num].name}`
@@ -1389,7 +1482,6 @@ export function StudentCabinet({
                       </td>
                       <td>
                         <div style={{ fontWeight: 700 }}>{row.name}</div>
-                        <div style={{ fontSize: '13px', color: 'var(--ink-muted)' }}>{row.handle}</div>
                       </td>
                       <td>{row.mockName}</td>
                       <td>

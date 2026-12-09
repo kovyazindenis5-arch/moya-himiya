@@ -696,7 +696,7 @@ export function AdminPanel({
                                 target="_blank"
                                 rel="noreferrer"
                                 className="btn btn-outline btn-sm"
-                                style={{ backgroundColor: '#FFFFFF' }}
+                                style={{ backgroundColor: 'var(--bg)' }}
                               >
                                 <Paperclip size={13} />
                                 Файл к №{taskNum} ({fileObj.name})

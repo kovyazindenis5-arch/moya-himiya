@@ -43,3 +43,35 @@
   --gutter: clamp(20px, 4vw, 48px);
   --nav-h: 76px;
 }
+
+/* Dark Theme (Чёрная тема) */
+[data-theme="dark"] {
+  --bg: #0d0c12;
+  --surface: #16151e;
+  --surface-rose: #261423;
+  --surface-dark: #1d1b26;
+
+  --ink: #f4f3f8;
+  --ink-muted: #a6a1b5;
+  --ink-subtle: #787388;
+  --ink-inverse: #ffffff;
+
+  --accent: #ff2a9d;
+  --accent-hover: #e61c8b;
+  --accent-soft: #31172a;
+  --accent-ink: #ff85c7;
+
+  --border: #282534;
+  --border-strong: #3a364a;
+
+  --ok: #34d399;
+  --ok-bg: #112920;
+  --ok-border: #1e4d3a;
+  --err: #fb7185;
+  --err-bg: #2e151d;
+  --err-border: #5c2334;
+
+  --shadow-subtle: 0 2px 14px rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-float: 0 24px 64px rgba(0, 0, 0, 0.65);
+}

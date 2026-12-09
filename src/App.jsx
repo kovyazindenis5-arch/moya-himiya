@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, LogOut, Menu, ShieldCheck, X, BookOpen } from 'lucide-react';
+import { Check, LogOut, Menu, ShieldCheck, X, BookOpen, Moon, Sun } from 'lucide-react';
 import { TelegramIcon } from './components/BrandIcons';
 import { BenzeneBackdrop } from './components/ChemDecor';
 import { AuthModal } from './components/AuthModal';
@@ -32,6 +32,12 @@ export default function App() {
   const [authOpen, setAuthOpen] = useState(() => window.location.pathname === '/login');
   const [mobileMenu, setMobileMenu] = useState(false);
   const [toast, setToast] = useState('');
+  const [theme, setTheme] = useState(() => localStorage.getItem('moya_himiya_theme') || 'light');
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('moya_himiya_theme', theme);
+  }, [theme]);
 
   const [students, setStudents] = useState([]);
   const [lessons, setLessons] = useState([]);
@@ -183,6 +189,15 @@ export default function App() {
           )}
 
           <div className="nav-actions">
+            <button
+              type="button"
+              className="btn btn-outline btn-icon"
+              onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+              aria-label={theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'}
+              title={theme === 'dark' ? 'Светлая тема' : 'Чёрная тема'}
+            >
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
             {user ? (
               <>
                 {user.role === 'admin' ? (
