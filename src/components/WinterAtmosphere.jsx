@@ -38,7 +38,7 @@ export function SnowfallOverlay({ enabled = true }) {
   );
 }
 
-export function useReveal(threshold = 0.14) {
+export function useReveal(threshold = 0.14, dep = null) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
 
@@ -60,7 +60,7 @@ export function useReveal(threshold = 0.14) {
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [threshold]);
+  }, [threshold, dep]);
 
   return [ref, visible];
 }

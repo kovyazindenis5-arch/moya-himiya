@@ -36,9 +36,9 @@ export default function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem('moya_himiya_theme') || 'light');
   const [snowEnabled, setSnowEnabled] = useState(() => localStorage.getItem('moya_himiya_snow') !== 'off');
 
-  const [coursesRef, coursesVisible] = useReveal(0.12);
-  const [howRef, howVisible] = useReveal(0.14);
-  const [formatRef, formatVisible] = useReveal(0.14);
+  const [coursesRef, coursesVisible] = useReveal(0.12, view);
+  const [howRef, howVisible] = useReveal(0.14, view);
+  const [formatRef, formatVisible] = useReveal(0.14, view);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
