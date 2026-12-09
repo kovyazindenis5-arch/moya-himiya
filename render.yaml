@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: moya-himiya
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: VITE_SUPABASE_URL
+        value: https://dhdhoupnmzfmhtmqsubb.supabase.co
+      - key: VITE_SUPABASE_ANON_KEY
+        value: sb_publishable_kmwHqHUZe1obkN0RKTCieQ_PupKYLJQ
