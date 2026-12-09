@@ -44,34 +44,34 @@
   --nav-h: 76px;
 }
 
-/* Dark Theme (Чёрная тема) */
+/* Refined Midnight Winter Dark Theme (Благородная зимняя тёмная тема) */
 [data-theme="dark"] {
-  --bg: #0d0c12;
-  --surface: #16151e;
-  --surface-rose: #261423;
-  --surface-dark: #1d1b26;
+  --bg: #0f131d;
+  --surface: #171d2b;
+  --surface-rose: #24192c;
+  --surface-dark: #1d2536;
 
-  --ink: #f4f3f8;
-  --ink-muted: #a6a1b5;
-  --ink-subtle: #787388;
+  --ink: #f1f5f9;
+  --ink-muted: #9aa7bd;
+  --ink-subtle: #6e7c94;
   --ink-inverse: #ffffff;
 
-  --accent: #ff2a9d;
-  --accent-hover: #e61c8b;
-  --accent-soft: #31172a;
-  --accent-ink: #ff85c7;
+  --accent: #f43f98;
+  --accent-hover: #e12b85;
+  --accent-soft: #2e1d36;
+  --accent-ink: #ff99cc;
 
-  --border: #282534;
-  --border-strong: #3a364a;
+  --border: rgba(226, 232, 240, 0.1);
+  --border-strong: rgba(226, 232, 240, 0.18);
 
   --ok: #34d399;
-  --ok-bg: #112920;
-  --ok-border: #1e4d3a;
+  --ok-bg: rgba(16, 185, 129, 0.14);
+  --ok-border: rgba(52, 211, 153, 0.32);
   --err: #fb7185;
-  --err-bg: #2e151d;
-  --err-border: #5c2334;
+  --err-bg: rgba(244, 63, 94, 0.14);
+  --err-border: rgba(251, 113, 133, 0.34);
 
-  --shadow-subtle: 0 2px 14px rgba(0, 0, 0, 0.35);
-  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.45);
-  --shadow-float: 0 24px 64px rgba(0, 0, 0, 0.65);
+  --shadow-subtle: 0 4px 18px rgba(4, 7, 15, 0.36);
+  --shadow-card: 0 16px 38px rgba(4, 7, 15, 0.48);
+  --shadow-float: 0 28px 68px rgba(2, 5, 12, 0.68);
 }

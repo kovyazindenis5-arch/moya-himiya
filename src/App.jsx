@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Check, LogOut, Menu, ShieldCheck, X, BookOpen, Moon, Sun } from 'lucide-react';
+import { Check, LogOut, Menu, ShieldCheck, X, BookOpen, Moon, Sun, Snowflake } from 'lucide-react';
 import { TelegramIcon } from './components/BrandIcons';
 import { BenzeneBackdrop } from './components/ChemDecor';
+import { SnowfallOverlay, useReveal } from './components/WinterAtmosphere';
 import { AuthModal } from './components/AuthModal';
 import { ReviewsSection } from './components/ReviewsSection';
 import { StudentCabinet } from './components/StudentCabinet';
@@ -33,11 +34,20 @@ export default function App() {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [toast, setToast] = useState('');
   const [theme, setTheme] = useState(() => localStorage.getItem('moya_himiya_theme') || 'light');
+  const [snowEnabled, setSnowEnabled] = useState(() => localStorage.getItem('moya_himiya_snow') !== 'off');
+
+  const [coursesRef, coursesVisible] = useReveal(0.12);
+  const [howRef, howVisible] = useReveal(0.14);
+  const [formatRef, formatVisible] = useReveal(0.14);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem('moya_himiya_theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    localStorage.setItem('moya_himiya_snow', snowEnabled ? 'on' : 'off');
+  }, [snowEnabled]);
 
   const [students, setStudents] = useState([]);
   const [lessons, setLessons] = useState([]);
@@ -164,6 +174,7 @@ export default function App() {
 
   return (
     <>
+      <SnowfallOverlay enabled={snowEnabled} />
       <header className="site-header">
         <div className="wrap nav-bar">
           <a
@@ -191,10 +202,20 @@ export default function App() {
           <div className="nav-actions">
             <button
               type="button"
+              className={`btn btn-outline btn-icon ${snowEnabled ? 'is-snow-on' : ''}`}
+              style={snowEnabled ? { borderColor: 'var(--accent)', color: 'var(--accent)' } : undefined}
+              onClick={() => setSnowEnabled((s) => !s)}
+              aria-label={snowEnabled ? 'Выключить снег' : 'Включить зимний снег'}
+              title={snowEnabled ? 'Зимний снег включён' : 'Включить снег'}
+            >
+              <Snowflake size={16} />
+            </button>
+            <button
+              type="button"
               className="btn btn-outline btn-icon"
               onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
               aria-label={theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'}
-              title={theme === 'dark' ? 'Светлая тема' : 'Чёрная тема'}
+              title={theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
             >
               {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
             </button>
@@ -300,7 +321,7 @@ export default function App() {
               <BenzeneBackdrop />
               <div className="wrap hero-grid">
                 <div className="hero-copy">
-                  <span className="hero-pill">МОЯ ХИМИЯ · ЕГЭ и ОГЭ 2027</span>
+                  <span className="hero-pill">❄️ Зимний набор · ЕГЭ и ОГЭ 2027</span>
 
                   <h1 className="hero-title">
                     Химия с репетитором и <span className="hero-accent">живыми созвонами</span>
@@ -340,7 +361,7 @@ export default function App() {
               </div>
             </section>
 
-            <section id="courses" className="section section-surface">
+            <section id="courses" className="section section-surface" ref={coursesRef}>
               <div className="wrap">
                 <div className="section-head">
                   <div>
@@ -371,8 +392,12 @@ export default function App() {
                         'Полные пробники СтатГрад по 38-балльной шкале на твёрдую «5»',
                       ],
                     },
-                  ].map((course) => (
-                    <article key={course.id} className={`course-card ${course.featured ? 'is-featured' : ''}`}>
+                  ].map((course, idx) => (
+                    <article
+                      key={course.id}
+                      className={`course-card reveal ${coursesVisible ? 'is-visible' : ''} ${course.featured ? 'is-featured' : ''}`}
+                      style={{ '--delay': `${idx * 130}ms` }}
+                    >
                       <div>
                         <div className="course-grade">{course.short}</div>
                         <h3>{course.title}</h3>
@@ -397,10 +422,43 @@ export default function App() {
                     </article>
                   ))}
                 </div>
+
+                {/* Clear 3-Step Guide: How to use the platform */}
+                <div ref={howRef} style={{ marginTop: '36px' }}>
+                  <div className="how-grid">
+                    {[
+                      {
+                        num: '1',
+                        title: 'Создайте аккаунт по почте',
+                        desc: 'Нажмите «Войти на платформу» — после регистрации сразу откроется пробный мини-тренажёр.',
+                      },
+                      {
+                        num: '2',
+                        title: 'Получите доступ от Виктории',
+                        desc: 'Напишите @victoria_24m в Telegram — Виктория активирует ваш курс ЕГЭ или ОГЭ за 1 минуту.',
+                      },
+                      {
+                        num: '3',
+                        title: 'Учитесь в личном кабинете',
+                        desc: 'Смотрите расписание в календаре, нарешивайте темы, сдавайте ДЗ и пробники с проверкой.',
+                      },
+                    ].map((item, idx) => (
+                      <div
+                        key={item.num}
+                        className={`how-card reveal ${howVisible ? 'is-visible' : ''}`}
+                        style={{ '--delay': `${idx * 120}ms` }}
+                      >
+                        <span className="how-num">{item.num}</span>
+                        <strong style={{ fontSize: '16px' }}>{item.title}</strong>
+                        <p style={{ fontSize: '14px', color: 'var(--ink-muted)', lineHeight: 1.5 }}>{item.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             </section>
 
-            <section id="format" className="section">
+            <section id="format" className="section" ref={formatRef}>
               <div className="wrap">
                 <div className="section-head">
                   <div>
@@ -433,7 +491,8 @@ export default function App() {
                       <button
                         key={st.num}
                         type="button"
-                        className={`step-item ${activeStep === idx ? 'is-active' : ''}`}
+                        className={`step-item reveal ${formatVisible ? 'is-visible' : ''} ${activeStep === idx ? 'is-active' : ''}`}
+                        style={{ '--delay': `${idx * 130}ms` }}
                         onMouseEnter={() => setActiveStep(idx)}
                         onClick={() => setActiveStep(idx)}
                       >
@@ -447,14 +506,14 @@ export default function App() {
                   </div>
 
                   <div className="photos-pair">
-                    <div className="photo-frame">
+                    <div className={`photo-frame reveal-photo-left ${formatVisible ? 'is-visible' : ''}`}>
                       <img src="/images/class-laptop.jpg" alt="Живой созвон с учениками по химии на ноутбуке" loading="lazy" />
                       <div className="photo-live-tag">
                         <span className="live-pulse-dot" />
                         Живой созвон · ЕГЭ
                       </div>
                     </div>
-                    <div className="photo-frame">
+                    <div className={`photo-frame reveal-photo-right ${formatVisible ? 'is-visible' : ''}`}>
                       <img src="/images/class-ipad.jpg" alt="Онлайн-урок с Викторией на планшете" loading="lazy" />
                       <div className="photo-live-tag">
                         <span className="live-pulse-dot" />

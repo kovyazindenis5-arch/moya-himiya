@@ -587,9 +587,32 @@ export function StudentCabinet({
           </div>
         )}
 
-        {/* 0. Clean Overview Hub (no clutter, clear next steps) */}
+        {/* 0. Clean Overview Hub (no clutter, clear 3-step guide + cards) */}
         {tab === 'overview' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            <div className="panel-card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                ❄️ План на сегодня — как пользоваться платформой
+              </div>
+              <div className="how-grid">
+                <button type="button" className="how-card" style={{ cursor: 'pointer', textAlign: 'left' }} onClick={() => setTab('calls')}>
+                  <span className="how-num">1</span>
+                  <strong style={{ fontSize: '15px' }}>Проверьте расписание</strong>
+                  <span style={{ fontSize: '13px', color: 'var(--ink-muted)' }}>Откройте календарь, чтобы не пропустить живой созвон</span>
+                </button>
+                <button type="button" className="how-card" style={{ cursor: 'pointer', textAlign: 'left' }} onClick={() => setTab('practice')}>
+                  <span className="how-num">2</span>
+                  <strong style={{ fontSize: '15px' }}>Отработайте тему</strong>
+                  <span style={{ fontSize: '13px', color: 'var(--ink-muted)' }}>Выберите блок в тренажёре или прогоните блиц-карточки</span>
+                </button>
+                <button type="button" className="how-card" style={{ cursor: 'pointer', textAlign: 'left' }} onClick={() => setTab('mocks')}>
+                  <span className="how-num">3</span>
+                  <strong style={{ fontSize: '15px' }}>Напишите пробник</strong>
+                  <span style={{ fontSize: '13px', color: 'var(--ink-muted)' }}>Часть 1 проверится сразу, Часть 2 проверит Виктория</span>
+                </button>
+              </div>
+            </div>
+
             <div className="cabinet-hub-grid">
               <button type="button" className="cabinet-hub-card" onClick={() => setTab('lessons')}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>

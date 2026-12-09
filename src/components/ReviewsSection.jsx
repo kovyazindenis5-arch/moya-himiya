@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Image as ImageIcon, X, Send, Star } from 'lucide-react';
 import { normalizeTrackId } from '../lib/supabase';
+import { useReveal } from './WinterAtmosphere';
 
 export function ReviewsSection({ reviews, user, onReviewAdded, compact = false }) {
+  const [sectionRef, sectionVisible] = useReveal(0.12);
   const railRef = useRef(null);
   const dragState = useRef({ active: false, startX: 0, scrollLeft: 0 });
   const [activeDot, setActiveDot] = useState(0);
@@ -86,7 +88,7 @@ export function ReviewsSection({ reviews, user, onReviewAdded, compact = false }
   }
 
   return (
-    <section id="reviews" className={compact ? '' : 'section section-surface'}>
+    <section id="reviews" ref={sectionRef} className={compact ? '' : 'section section-surface'}>
       <div className={compact ? '' : 'wrap'}>
         <div className="section-head">
           <div>
@@ -132,8 +134,12 @@ export function ReviewsSection({ reviews, user, onReviewAdded, compact = false }
             onMouseUp={onMouseUp}
             onMouseLeave={onMouseUp}
           >
-            {reviews.map((rev) => (
-              <article key={rev.id} className="review-editorial">
+            {reviews.map((rev, idx) => (
+              <article
+                key={rev.id}
+                className={`review-editorial reveal-pop ${sectionVisible ? 'is-visible' : ''}`}
+                style={{ '--delay': `${Math.min(idx, 4) * 110}ms` }}
+              >
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div className="review-quote-mark" aria-hidden="true">“</div>

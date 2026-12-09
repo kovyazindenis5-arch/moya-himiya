@@ -1623,14 +1623,21 @@
   }
 }
 
-/* Dark Theme Specific Polish */
+/* Dark Theme Specific Polish (Midnight Winter Frost) */
 [data-theme="dark"] .site-header {
-  background-color: rgba(13, 12, 18, 0.88);
+  background-color: rgba(15, 19, 29, 0.84);
+  backdrop-filter: blur(14px);
+}
+
+[data-theme="dark"] .hero-section {
+  background: radial-gradient(circle at 80% 15%, rgba(244, 63, 152, 0.12), transparent 46%),
+              radial-gradient(circle at 12% 20%, rgba(125, 211, 252, 0.08), transparent 40%),
+              var(--bg);
 }
 
 [data-theme="dark"] .btn-dark {
-  background-color: #f4f3f8;
-  color: #0d0c12;
+  background-color: #f1f5f9;
+  color: #0f131d;
 }
 
 [data-theme="dark"] .btn-dark:hover {
@@ -1638,13 +1645,172 @@
 }
 
 [data-theme="dark"] .course-card.is-featured {
-  background-color: #1c1422;
-  border-color: rgba(255, 42, 157, 0.35);
+  background: linear-gradient(150deg, #1d2538 0%, #24192d 100%);
+  border-color: rgba(244, 63, 152, 0.4);
+  box-shadow: 0 18px 46px rgba(244, 63, 152, 0.12);
 }
 
 [data-theme="dark"] .sidebar-btn.is-active {
   background-color: var(--accent);
   color: #ffffff;
+}
+
+[data-theme="dark"] .panel-card,
+[data-theme="dark"] .course-card,
+[data-theme="dark"] .review-editorial,
+[data-theme="dark"] .cabinet-hub-card,
+[data-theme="dark"] .step-item,
+[data-theme="dark"] .topic-card {
+  background-color: var(--surface);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .section-surface {
+  background-color: #131824;
+}
+
+/* Winter Atmosphere: Gentle Snowfall & Frosted Glow */
+.snow-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  overflow: hidden;
+}
+
+.snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(240, 18, 140, 0.35) 0%, rgba(147, 197, 253, 0.72) 55%, rgba(255, 255, 255, 0.95) 100%);
+  box-shadow: 0 0 8px rgba(147, 197, 253, 0.45);
+  animation: snowFall linear infinite;
+  will-change: transform;
+}
+
+[data-theme="dark"] .snowflake {
+  background: radial-gradient(circle, #ffffff 0%, rgba(186, 230, 253, 0.85) 65%, transparent 100%);
+  box-shadow: 0 0 10px rgba(186, 230, 253, 0.55);
+}
+
+@keyframes snowFall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+  }
+  50% {
+    transform: translate3d(var(--drift, 16px), 52vh, 0);
+  }
+  100% {
+    transform: translate3d(calc(var(--drift, 16px) * -0.5), 104vh, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow-overlay {
+    display: none;
+  }
+  .reveal,
+  .reveal-photo-left,
+  .reveal-photo-right,
+  .reveal-pop {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Scroll-Triggered Entrance Animations */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 640ms cubic-bezier(0.22, 1, 0.36, 1), transform 640ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--delay, 0ms);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-photo-left {
+  opacity: 0;
+  transform: translate3d(-34px, 28px, 0) rotate(-4deg) scale(0.95);
+  transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1), transform 760ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms ease;
+  transition-delay: var(--delay, 80ms);
+}
+
+.reveal-photo-left.is-visible {
+  opacity: 1;
+  transform: translate3d(0, -10px, 0) rotate(0deg) scale(1);
+}
+
+.reveal-photo-right {
+  opacity: 0;
+  transform: translate3d(34px, 38px, 0) rotate(4deg) scale(0.95);
+  transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1), transform 760ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms ease;
+  transition-delay: var(--delay, 220ms);
+}
+
+.reveal-photo-right.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 18px, 0) rotate(0deg) scale(1);
+}
+
+.reveal-pop {
+  opacity: 0;
+  transform: translateY(28px) scale(0.96);
+  transition: opacity 580ms cubic-bezier(0.22, 1, 0.36, 1), transform 580ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease;
+  transition-delay: var(--delay, 0ms);
+}
+
+.reveal-pop.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Simple 3-Step Onboarding Strip */
+.how-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.how-card {
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+[data-theme="dark"] .how-card {
+  background-color: var(--surface);
+}
+
+.how-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background-color: var(--surface-rose);
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 768px) {
+  .how-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reveal-photo-left.is-visible,
+  .reveal-photo-right.is-visible {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
 }
 
 /* Student Cabinet Clean Overview Hub */
