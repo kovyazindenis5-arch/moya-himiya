@@ -43,7 +43,7 @@ let lastSupabasePull = 0;
 async function pullFromSupabase(force = false) {
   if (!supabaseAdmin) return;
   const now = Date.now();
-  if (!force && now - lastSupabasePull < 4000) return;
+  if (!force && now - lastSupabasePull < 1000) return;
   lastSupabasePull = now;
   try {
     const { data, error } = await supabaseAdmin
@@ -54,7 +54,6 @@ async function pullFromSupabase(force = false) {
     if (!error && data?.data && typeof data.data === 'object') {
       fs.writeFileSync(DATA_FILE, JSON.stringify(data.data, null, 2), 'utf-8');
     } else if (!error && !data) {
-      // Seed cloud state on first run if table exists and is empty
       const current = readDb();
       await pushToSupabase(current);
     }
@@ -72,6 +71,11 @@ async function pushToSupabase(db) {
   } catch {
     // Ignore if table not created yet
   }
+}
+
+async function saveDb(db) {
+  fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2), 'utf-8');
+  await pushToSupabase(db);
 }
 
 const VALID_TRACKS = ['EGE', 'OGE_9'];
@@ -180,7 +184,7 @@ app.get('/api/health', (_req, res) => {
 
 // Sync Supabase or local user & return live subscription status
 app.post('/api/users/sync', async (req, res) => {
-  await pullFromSupabase();
+  await pullFromSupabase(true);
   const { email = '', name = '' } = req.body || {};
   const cleanEmail = String(email || '').trim().toLowerCase();
   if (!cleanEmail) return res.status(400).json({ error: 'Email обязателен' });
@@ -213,10 +217,10 @@ app.post('/api/users/sync', async (req, res) => {
       createdAt: new Date().toISOString().slice(0, 10),
     };
     db.users.push(user);
-    writeDb(db);
+    await saveDb(db);
   } else if (name && name.trim() && user.name === cleanEmail.split('@')[0]) {
     user.name = name.trim();
-    writeDb(db);
+    await saveDb(db);
   }
 
   const { password: _pw, ...safeUser } = user;
@@ -224,7 +228,8 @@ app.post('/api/users/sync', async (req, res) => {
 });
 
 // Dedicated Admin & Local Email Auth
-app.post('/api/auth/login', (req, res) => {
+app.post('/api/auth/login', async (req, res) => {
+  await pullFromSupabase(true);
   const { mode = 'signin', name = '', email = '', password = '' } = req.body || {};
   const cleanEmail = String(email || '').trim().toLowerCase();
   const cleanPassword = String(password || '');
@@ -293,7 +298,7 @@ app.post('/api/auth/login', (req, res) => {
 
 // Admin: Manage students & grant/revoke subscriptions
 app.get('/api/users', async (_req, res) => {
-  await pullFromSupabase();
+  await pullFromSupabase(true);
   const db = readDb();
   const students = db.users
     .filter((u) => u.role !== 'admin')
@@ -301,8 +306,9 @@ app.get('/api/users', async (_req, res) => {
   res.json({ users: students });
 });
 
-app.post('/api/users/subscription', (req, res) => {
-  const { email = '', name = '', courseTrack = 'EGE_11', status = 'active', days = 30 } = req.body || {};
+app.post('/api/users/subscription', async (req, res) => {
+  await pullFromSupabase(true);
+  const { email = '', name = '', courseTrack = 'EGE', status = 'active', days = 30 } = req.body || {};
   const cleanEmail = String(email || '').trim().toLowerCase();
   if (!cleanEmail || !cleanEmail.includes('@')) {
     return res.status(400).json({ error: 'Укажите email ученика' });
@@ -335,7 +341,7 @@ app.post('/api/users/subscription', (req, res) => {
     user.subscription = { status, courseTrack: cleanTrack, expiresAt };
   }
 
-  writeDb(db);
+  await saveDb(db);
   const { password: _pw, ...safeUser } = user;
   res.json({ user: safeUser });
 });

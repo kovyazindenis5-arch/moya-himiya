@@ -367,39 +367,31 @@ export function AdminPanel({
             <form className="panel-card" onSubmit={handleGrantSubscription}>
               <h2 style={{ fontSize: '20px', marginBottom: '16px' }}>Выдать подписку ученику на конкретный курс</h2>
               <div className="form-grid">
-                <div className="field">
-                  <label htmlFor="sub-email">Почта ученика (выбирается автоматически)</label>
-                  <input
-                    id="sub-email"
-                    type="email"
-                    list="registered-students-list"
-                    className="input"
-                    placeholder="Начните вводить или выберите из списка"
-                    value={activeEmailValue}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      const found = students.find((s) => s.email === val);
-                      setSubForm({ ...subForm, email: val, name: found?.name || subForm.name });
-                    }}
-                    required
-                  />
-                  <datalist id="registered-students-list">
-                    {students.map((st) => (
-                      <option key={st.id} value={st.email}>
-                        {st.name}
-                      </option>
-                    ))}
-                  </datalist>
-                </div>
-                <div className="field">
-                  <label htmlFor="sub-name">Имя ученика</label>
-                  <input
-                    id="sub-name"
-                    className="input"
-                    placeholder="Подставится автоматически"
-                    value={activeNameValue}
-                    onChange={(e) => setSubForm({ ...subForm, name: e.target.value })}
-                  />
+                <div className="field full">
+                  <label htmlFor="sub-student-select">Выберите ученика из списка зарегистрированных</label>
+                  {students.length > 0 ? (
+                    <select
+                      id="sub-student-select"
+                      className="select"
+                      value={activeEmailValue}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        const found = students.find((s) => s.email === val);
+                        setSubForm({ ...subForm, email: val, name: found?.name || '' });
+                      }}
+                      required
+                    >
+                      {students.map((st) => (
+                        <option key={st.id} value={st.email}>
+                          {st.name} — {st.email} ({st.subscription?.status === 'active' ? `Активна: ${getTrackLabel(st.subscription.courseTrack)}` : 'Не активна'})
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <div style={{ padding: '12px 14px', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--surface)', color: 'var(--ink-muted)', fontSize: '14px' }}>
+                      Пока нет зарегистрированных учеников — как только кто-то создаст аккаунт, он сразу появится в этом списке.
+                    </div>
+                  )}
                 </div>
                 <div className="field">
                   <label htmlFor="sub-track">Курс доступа</label>

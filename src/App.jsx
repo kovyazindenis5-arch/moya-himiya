@@ -122,6 +122,9 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
+    if (view === 'cabinet' && user?.email && user.role !== 'admin') {
+      syncStudentRecord(user);
+    }
   }, [view]);
 
   async function handleLogin(loggedInUser) {
