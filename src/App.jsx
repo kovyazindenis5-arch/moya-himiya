@@ -145,9 +145,9 @@ export default function App() {
 
   async function handleLogin(loggedInUser) {
     const synced = await syncStudentRecord(loggedInUser);
-    await fetchAll();
-    notify(`Добро пожаловать, ${synced.name}!`);
     setView(synced.role === 'admin' ? 'admin' : 'cabinet');
+    notify(`Добро пожаловать, ${synced.name}!`);
+    void fetchAll();
   }
 
   async function handleLogout() {

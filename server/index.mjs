@@ -39,27 +39,36 @@ const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL |
 const SUPABASE_KEY = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || localEnv.VITE_SUPABASE_ANON_KEY || '';
 const supabaseAdmin = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 let lastSupabasePull = 0;
+let inFlightPull = null;
 
 async function pullFromSupabase(force = false) {
   if (!supabaseAdmin) return;
   const now = Date.now();
-  if (!force && now - lastSupabasePull < 1000) return;
-  lastSupabasePull = now;
-  try {
-    const { data, error } = await supabaseAdmin
-      .from('app_state')
-      .select('data')
-      .eq('id', 'main')
-      .maybeSingle();
-    if (!error && data?.data && typeof data.data === 'object') {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(data.data, null, 2), 'utf-8');
-    } else if (!error && !data) {
-      const current = readDb();
-      await pushToSupabase(current);
+  if (!force && now - lastSupabasePull < 3500) return;
+  if (inFlightPull) return inFlightPull;
+
+  inFlightPull = (async () => {
+    try {
+      const { data, error } = await supabaseAdmin
+        .from('app_state')
+        .select('data')
+        .eq('id', 'main')
+        .maybeSingle();
+      lastSupabasePull = Date.now();
+      if (!error && data?.data && typeof data.data === 'object') {
+        fs.writeFileSync(DATA_FILE, JSON.stringify(data.data, null, 2), 'utf-8');
+      } else if (!error && !data) {
+        const current = readDb();
+        await pushToSupabase(current);
+      }
+    } catch {
+      // Fallback silently to local db.json
+    } finally {
+      inFlightPull = null;
     }
-  } catch {
-    // Table not created yet — fallback silently to local db.json
-  }
+  })();
+
+  return inFlightPull;
 }
 
 async function pushToSupabase(db) {
@@ -202,7 +211,6 @@ app.get('/api/supabase-status', async (_req, res) => {
 
 // Sync Supabase or local user & return live subscription status
 app.post('/api/users/sync', async (req, res) => {
-  await pullFromSupabase(true);
   const { email = '', name = '' } = req.body || {};
   const cleanEmail = String(email || '').trim().toLowerCase();
   if (!cleanEmail) return res.status(400).json({ error: 'Email обязателен' });
@@ -247,7 +255,6 @@ app.post('/api/users/sync', async (req, res) => {
 
 // Dedicated Admin & Local Email Auth
 app.post('/api/auth/login', async (req, res) => {
-  await pullFromSupabase(true);
   const { mode = 'signin', name = '', email = '', password = '' } = req.body || {};
   const cleanEmail = String(email || '').trim().toLowerCase();
   const cleanPassword = String(password || '');
@@ -316,7 +323,6 @@ app.post('/api/auth/login', async (req, res) => {
 
 // Admin: Manage students & grant/revoke subscriptions
 app.get('/api/users', async (_req, res) => {
-  await pullFromSupabase(true);
   const db = readDb();
   const students = db.users
     .filter((u) => u.role !== 'admin')
@@ -325,7 +331,6 @@ app.get('/api/users', async (_req, res) => {
 });
 
 app.post('/api/users/subscription', async (req, res) => {
-  await pullFromSupabase(true);
   const { email = '', name = '', courseTrack = 'EGE', status = 'active', days = 30 } = req.body || {};
   const cleanEmail = String(email || '').trim().toLowerCase();
   if (!cleanEmail || !cleanEmail.includes('@')) {
